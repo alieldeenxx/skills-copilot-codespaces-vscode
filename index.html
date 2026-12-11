@@ -389,16 +389,33 @@ img{max-width:100%}
  var bookings={dune:{},doomsday:{}}, seatEls={dune:{},doomsday:{}}, profile=loadProfile(), pending=null, active='dune';
  function loadProfile(){try{var r=localStorage.getItem('cn_profile');return r?JSON.parse(r):{name:'',email:''};}catch(e){return{name:'',email:''};}}
  function saveProfile(){try{localStorage.setItem('cn_profile',JSON.stringify(profile));}catch(e){}}
- var STORE='https://jsonblob.com/api/jsonBlob';
  function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
  function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
- function hashId(){var m=/[#&]b=([A-Za-z0-9_\-]+)/.exec(location.hash||'');return m?m[1]:null;}
- var blobId=hashId()||lsGet('cn_blob'), lastJSON='';
- function api(){return STORE+'/'+blobId;}
+ var EMPTY={dune:{},doomsday:{}};
+ var STORES={
+  ec:{ prov:function(){return fetch('https://api.extendsclass.com/json-storage/bin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(EMPTY)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){return j&&(j.id||j.Id)||null;});},
+       read:function(id){return fetch('https://api.extendsclass.com/json-storage/bin/'+id).then(function(r){return r.ok?r.json():EMPTY;});},
+       write:function(id,d){return fetch('https://api.extendsclass.com/json-storage/bin/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.ok;});} },
+  js:{ prov:function(){return fetch('https://api.jsonstorage.net/v1/json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(EMPTY)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){var u=j&&j.uri;return u?u.split('/').pop():null;});},
+       read:function(id){return fetch('https://api.jsonstorage.net/v1/json/'+id).then(function(r){return r.ok?r.json():EMPTY;});},
+       write:function(id,d){return fetch('https://api.jsonstorage.net/v1/json/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.ok;});} },
+  kv:{ prov:function(){return fetch('https://kvdb.io/',{method:'POST',headers:{'Content-Type':'text/plain'},body:'board'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){return (t||'').trim()||null;});},
+       read:function(id){return fetch('https://kvdb.io/'+id+'/seats').then(function(r){if(r.status===404)return EMPTY;return r.ok?r.json():EMPTY;});},
+       write:function(id,d){return fetch('https://kvdb.io/'+id+'/seats',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).then(function(r){return r.ok;});} }
+ };
+ var ORDER=['ec','js','kv'];
+ function hashRef(){var m=/[#&]b=([A-Za-z0-9_.\-]+)/.exec(location.hash||'');return m?m[1]:null;}
+ var _ref=hashRef()||lsGet('cn_ref'), storeName=null, blobId=null, lastJSON='';
+ if(_ref){var _i=_ref.indexOf('.');if(_i>0){storeName=_ref.slice(0,_i);blobId=_ref.slice(_i+1);}}
+ function ref(){return storeName+'.'+blobId;}
+ function provision(){ var errs=[];
+   function tryAt(i){ if(i>=ORDER.length) throw new Error(errs.join(' | ')); var nm=ORDER[i];
+     return STORES[nm].prov().then(function(id){ if(id){storeName=nm;return id;} errs.push(nm+':empty'); return tryAt(i+1); }, function(e){ errs.push(nm+':'+((e&&e.message)||e)); return tryAt(i+1); }); }
+   return Promise.resolve().then(function(){return tryAt(0);});
+ }
+ function readBlob(){ if(!blobId||!storeName)return Promise.resolve(null); return STORES[storeName].read(blobId).catch(function(){return null;}); }
+ function writeBlob(d){ if(!blobId||!storeName)return Promise.resolve(false); return STORES[storeName].write(blobId,d).catch(function(){return false;}); }
  function norm(d){d=d&&typeof d==='object'?d:{};var o={dune:{},doomsday:{}};MOVIES.forEach(function(m){var src=d[m]&&typeof d[m]==='object'?d[m]:{};Object.keys(src).forEach(function(id){var b=src[id];if(b&&typeof b==='object')o[m][id]={name:b.name||'',email:lower(b.email),at:b.at||0};});});return o;}
- function provision(){ return fetch('https://kvdb.io/',{method:'POST'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){return (t&&t.trim())||null;}); }
- function readBlob(){ if(!blobId)return Promise.resolve(null); return fetch('https://kvdb.io/'+blobId+'/seats').then(function(r){if(r.status===404)return {dune:{},doomsday:{}};return r.ok?r.json():null;}).catch(function(){return null;}); }
- function writeBlob(d){ if(!blobId)return Promise.resolve(false); return fetch('https://kvdb.io/'+blobId+'/seats',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).then(function(r){return r.ok;}).catch(function(){return false;}); }
  function buildMap(m){ var T=THEATERS[m],host=$('#map-'+m);host.textContent='';
    T.rows.forEach(function(row){var rowEl=document.createElement('div');rowEl.className='row';
      var t1=document.createElement('div');t1.className='rtag';t1.textContent=row.L;rowEl.appendChild(t1);
@@ -431,7 +448,7 @@ img{max-width:100%}
  function copyText(txt,okMsg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(okMsg);},function(){toast('Copy it manually');});}else{toast('Copy it manually');}}
  function copyDetails(m){var txt=emailText(m),mb=$('#mailbox-'+m);mb.textContent=txt;mb.className='mailbox show';copyText(txt,'Seat details copied');}
  function onSeatTap(m,id){var st=seatState(m,id),b=bookings[m][id];if(st==='taken'){toast(id+' is taken by '+(b?b.name:'someone'));return;}if(st==='mine'){release(m,id);return;}if(!profile.name||!profile.email){openModal(m,id);return;}claim(m,id);}
- function claim(m,id){ readBlob().then(function(d){ d=norm(d); if(d[m][id]){bookings=d;refresh(m);toast(id+' was just taken by '+d[m][id].name);return;} d[m][id]={name:profile.name,email:myEmail(),at:Date.now()}; bookings=d;refresh(m);toast('You claimed '+id); writeBlob(d).then(function(ok){lastJSON=JSON.stringify(d);if(!ok)toast('Could not sync — check the link');}); }); }
+ function claim(m,id){ readBlob().then(function(d){ d=norm(d); if(d[m][id]){bookings=d;refresh(m);toast(id+' was just taken by '+d[m][id].name);return;} d[m][id]={name:profile.name,email:myEmail(),at:Date.now()}; bookings=d;refresh(m);toast('You claimed '+id); writeBlob(d).then(function(ok){lastJSON=JSON.stringify(d);if(!ok)toast('Could not sync that claim');}); }); }
  function release(m,id){ readBlob().then(function(d){ d=norm(d); var b=d[m][id]; if(b&&b.email===myEmail()){delete d[m][id];bookings=d;refresh(m);toast('Released '+id);writeBlob(d).then(function(){lastJSON=JSON.stringify(d);});} }); }
  function openModal(m,seatId){pending={m:m,id:seatId};$('#m-title').textContent=seatId?('Claim '+seatId):'Your details';$('#m-name').value=profile.name||'';$('#m-email').value=profile.email||'';$('#m-err').className='err';$('#overlay').className='overlay show';setTimeout(function(){$('#m-name').focus();},40);}
  function closeModal(){$('#overlay').className='overlay';pending=null;}
@@ -440,13 +457,10 @@ img{max-width:100%}
  function updateWho(){MOVIES.forEach(function(m){$('#who-'+m).textContent=profile.name?profile.name:'not set';});}
  var toastT;function toast(msg){var t=$('#toast');t.textContent=msg;t.className='toast show';clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},2200);}
  function setSync(on,msg){var d=$('#syncdot');if(d){d.className='syncdot '+(on?'on':'off');}var s=$('#syncmsg');if(s)s.textContent=msg;}
- function shareURL(){return location.origin+location.pathname+'#b='+blobId;}
- function setShare(state){var box=$('#share');if(!box)return;
-   if(state==='ready'&&blobId){$('#shareurl').value=shareURL();$('#sharemsg').textContent='Share this link so your whole group picks on the same board:';box.hidden=false;}
-   else if(state==='creating'){$('#sharemsg').textContent='Starting the shared board…';$('#shareurl').value='';box.hidden=false;}
-   else if(state==='fail'){$('#sharemsg').textContent='Could not start the shared board — picks will stay on this device only.';$('#shareurl').value='';box.hidden=false;}}
- function setHash(){try{if((location.hash||'').indexOf('b='+blobId)<0)history.replaceState(null,'','#b='+blobId);}catch(e){}}
+ function shareURL(){return location.origin+location.pathname+'#b='+ref();}
+ function setReady(){var box=$('#share');if(box){$('#shareurl').value=shareURL();$('#sharemsg').textContent='Share this link so your whole group picks on the same board:';box.hidden=false;}}
  function failStore(msg){ setSync(false,'Not synced'); var box=$('#share'); if(box){box.hidden=false;$('#sharemsg').textContent='Shared board error: '+msg+'  — please send this exact message to Claude.';$('#shareurl').value='';} }
+ function setHash(){try{if((location.hash||'').indexOf('b='+ref())<0)history.replaceState(null,'','#b='+ref());}catch(e){}}
  function showTab(m){active=m;MOVIES.forEach(function(k){var sel=k===m;$('#tab-'+k).setAttribute('aria-selected',sel?'true':'false');$('#sec-'+k).hidden=!sel;});document.documentElement.setAttribute('data-movie',m);}
  function poll(){ readBlob().then(function(d){ if(d){var n=norm(d),j=JSON.stringify(n);if(j!==lastJSON){lastJSON=j;bookings=n;refresh('dune');refresh('doomsday');}} }); }
  function wire(){
@@ -459,12 +473,13 @@ img{max-width:100%}
    $('#overlay').addEventListener('click',function(e){if(e.target===$('#overlay'))closeModal();});
    var sc=$('#sharecopy');if(sc)sc.addEventListener('click',function(){copyText(shareURL(),'Link copied — send it to your group');});
  }
+ function start(){ readBlob().then(function(d){ if(d){bookings=norm(d);lastJSON=JSON.stringify(bookings);refresh('dune');refresh('doomsday');} setSync(true,'Live — anyone with this link sees these seats'); setReady(); setHash(); setInterval(poll,3500); }); }
  function init(){
    MOVIES.forEach(function(m){buildMap(m);});updateWho();wire();showTab('dune');
    setSync(false,'Connecting…');
-   var start=function(){ readBlob().then(function(d){ if(d){bookings=norm(d);lastJSON=JSON.stringify(bookings);refresh('dune');refresh('doomsday');} setSync(true,'Live — anyone with this link sees these seats'); setShare('ready'); setHash(); setInterval(poll,3500); }); };
-   if(blobId){ lsSet('cn_blob',blobId); start(); }
-   else { setShare('creating'); provision().then(function(id){ if(id){blobId=id;lsSet('cn_blob',id);start();} else { failStore('empty id'); } }, function(err){ failStore((err&&err.message)||String(err)); }); }
+   if(blobId&&storeName){ lsSet('cn_ref',ref()); start(); }
+   else { $('#sharemsg').textContent='Starting the shared board…';$('#share').hidden=false;
+     provision().then(function(id){ blobId=id; lsSet('cn_ref',ref()); start(); }, function(err){ failStore((err&&err.message)||String(err)); }); }
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
