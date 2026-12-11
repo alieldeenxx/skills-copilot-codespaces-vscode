@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cinema Night Seats</title>
+<meta name="description" content="Pick your seat for Dune: Part Three and Avengers: Doomsday at Premiere Plaza, 17 Dec 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Cinzel:wght@500;700&family=Inter:wght@400;500;600;700&family=Josefin+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{padding:0;margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+
+  /* Layout: dark cinematic shell; two movie tabs each re-tint the accent palette. Hero art per film, scrollable theater map, your seats lit gold. */
+  :root{
+    color-scheme: dark;
+    --bg:#09090c;
+    --panel:#15151b;
+    --panel2:#1d1d25;
+    --line:#2b2b35;
+    --muted:#8c8c98;
+    --text:#edeae3;
+    --gold:#f0c46a;
+    --gold-soft:#8a6a2c;
+    --good:#4ec77d;
+    /* dune accents */
+    --dune-1:#f3e7cf; --dune-2:#e9a94b; --dune-3:#c9792f; --dune-ink:#3a1f10;
+    /* doomsday accents */
+    --doom-1:#3fbf52; --doom-2:#1f8f6e; --doom-3:#caa64a; --doom-ink:#0c140d;
+    --accent:var(--dune-2);
+  }
+  [data-movie="doomsday"]{ --accent:var(--doom-1); }
+
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 64px}
+
+  /* tabs */
+  .tabs{display:flex;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;margin-bottom:18px}
+  .tab{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:14px;font-weight:600;padding:11px 10px;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+  .tab .ic{font-size:16px}
+  .tab[aria-selected="true"]{color:#1a1206}
+  .tab.dune[aria-selected="true"]{background:linear-gradient(180deg,#f0c777,#e49a3e)}
+  .tab.doomsday[aria-selected="true"]{background:linear-gradient(180deg,#45c85a,#1f8f6e);color:#07160d}
+  .tab small{font-weight:500;opacity:.8}
+
+  /* hero */
+  .hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:8/3;min-height:220px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  .hero svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .hero .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+  .eyebrow{font-size:11px;letter-spacing:4px;text-transform:uppercase;margin-bottom:8px}
+  .credit{font-size:11px;letter-spacing:1px;margin-top:10px}
+  /* dune title */
+  .dune-title{font-family:'Josefin Sans',sans-serif;font-weight:300;letter-spacing:.42em;font-size:clamp(34px,8vw,74px);line-height:.9;color:#3a1f10;margin:0;text-indent:.42em}
+  .dune-sub{font-family:'Josefin Sans',sans-serif;font-weight:400;letter-spacing:.3em;font-size:clamp(11px,2.5vw,16px);color:#5a341a;margin-top:6px;text-indent:.3em}
+  .dune-eyebrow{color:#6b4a2a}
+  .dune-credit{color:#6b4a2a}
+  /* doomsday title */
+  .doom-title{font-family:'Anton',sans-serif;letter-spacing:.06em;font-size:clamp(34px,9vw,82px);line-height:.86;margin:0;background:linear-gradient(180deg,#e9edf0,#9aa6ad 55%,#5d6a70);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+  .doom-sub{font-family:'Anton',sans-serif;letter-spacing:.34em;font-size:clamp(14px,3.4vw,24px);color:#43c457;margin-top:2px;text-indent:.34em;text-shadow:0 0 18px rgba(63,191,82,.5)}
+  .doom-eyebrow{color:#7fcaa0}
+  .doom-credit{color:#8fb7a0}
+
+  /* info strip */
+  .strip{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;align-items:center;margin:16px 0 2px;font-size:12.5px;color:var(--muted)}
+  .strip b{color:var(--text);font-weight:600}
+  .strip .dot{width:4px;height:4px;border-radius:50%;background:var(--accent)}
+  .strip .cnt b{color:var(--accent)}
+
+  /* traveler bar */
+  .youbar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0 2px}
+  .youbar .lab{font-size:13px;color:var(--muted)}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;display:inline-flex;align-items:center;gap:9px;max-width:100%}
+  .chip .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+  .chip button{appearance:none;border:0;background:transparent;cursor:pointer;color:var(--accent);font:inherit;font-size:12px;font-weight:600;padding:0}
+
+  /* legend */
+  .legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:12px 0 18px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .sw{width:15px;height:13px;border-radius:3px;display:inline-block;flex:0 0 auto}
+  .sw.open{background:transparent;border:1.5px solid var(--accent)}
+  .sw.mine{background:var(--gold);box-shadow:0 0 8px rgba(240,196,106,.5)}
+  .sw.taken{background:var(--gold-soft)}
+  .sw.other{background:#262630;border:1px solid #33333d}
+
+  /* screen + map */
+  .screen-wrap{text-align:center;margin-bottom:6px}
+  .screen-bar{height:8px;border-radius:40% 40% 8px 8px/100% 100% 8px 8px;background:linear-gradient(180deg,var(--accent),transparent);max-width:560px;margin:0 auto;opacity:.75}
+  .screen-label{font-size:11px;letter-spacing:7px;color:var(--muted);margin-top:4px}
+  .mapscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:8px 2px 14px}
+  .map{min-width:min-content;display:flex;flex-direction:column;gap:5px;align-items:center}
+  .row{display:flex;align-items:center;gap:0;min-width:min-content}
+  .rtag{font-family:'Cinzel',serif;font-size:13px;color:var(--muted);width:22px;text-align:center;flex:0 0 auto}
+  .seg{display:flex;gap:4px}
+  .aisle{width:18px;flex:0 0 auto}
+  .seat{width:22px;height:19px;border-radius:5px 5px 3px 3px;flex:0 0 auto;position:relative;display:flex;align-items:center;justify-content:center;font:700 9px/1 'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .seat.other{background:#23232c;border:1px solid #30303a}
+  .seat.open{background:transparent;border:1.5px solid var(--accent);cursor:pointer;transition:.1s}
+  .seat.open:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);transform:translateY(-2px)}
+  .seat.taken{background:var(--gold-soft);cursor:pointer}
+  .seat.taken:hover{filter:brightness(1.15)}
+  .seat.mine{background:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(240,196,106,.45);cursor:pointer}
+  .seat.mine:hover{transform:translateY(-2px)}
+  .seat.open{color:var(--accent)}
+  .seat.taken{color:#efe3c8}
+  .seat.mine{color:#211708}
+
+  /* email + list cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}
+  @media (max-width:720px){ .cards{grid-template-columns:1fr} }
+  .card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+  .card h2{font-family:'Cinzel',serif;font-weight:700;letter-spacing:1px;font-size:16px;margin:0 0 12px;color:var(--accent)}
+  .yourseats{font-size:15px;line-height:1.5;margin-bottom:12px;word-break:break-word}
+  .yourseats .pill{display:inline-block;background:var(--gold);color:#201707;font-weight:700;border-radius:6px;padding:2px 8px;margin:3px 4px 0 0;font-size:13px}
+  .muted{color:var(--muted);font-size:13.5px}
+  .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:inherit;font-size:13px;font-weight:600;padding:9px 13px;border-radius:9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#1a1206}
+  .btn:disabled{opacity:.45;cursor:default}
+  .mailbox{margin-top:12px;background:#0c0c10;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:12.5px;color:var(--muted);white-space:pre-wrap;word-break:break-word;display:none}
+  .mailbox.show{display:block}
+  .emailaddr{font-size:12px;color:var(--muted);margin-top:8px;word-break:break-word}
+
+  .rows{display:flex;flex-direction:column;gap:7px;max-height:320px;overflow-y:auto}
+  .entry{display:flex;align-items:center;gap:10px;background:#0f0f14;border:1px solid var(--line);border-radius:9px;padding:8px 11px}
+  .entry .sid{font-family:'Cinzel',serif;font-size:14px;color:var(--accent);min-width:42px}
+  .entry .nm{flex:1;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .entry.me{border-color:var(--gold-soft)}
+  .entry .rel{appearance:none;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;padding:4px 9px;border-radius:7px;cursor:pointer}
+  .entry .rel:hover{color:#ff9c9c;border-color:#7a3a3a}
+  .empty{color:var(--muted);font-size:13.5px;padding:6px 2px}
+
+  .note{font-size:12px;color:var(--muted);text-align:center;margin-top:18px;line-height:1.5}
+  .sync{display:inline-flex;align-items:center;gap:6px}
+  .syncdot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  .syncdot.on{background:var(--good)}
+  .syncdot.off{background:#c77}
+
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(3,4,6,.74);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px;width:100%;max-width:360px}
+  .modal h3{font-family:'Cinzel',serif;letter-spacing:.5px;font-size:20px;margin:0 0 4px;color:var(--accent)}
+  .modal p{color:var(--muted);font-size:13px;margin:0 0 16px}
+  .modal label{display:block;font-size:12px;color:var(--muted);margin:0 0 5px}
+  .modal input{width:100%;background:#0c0c10;border:1px solid var(--line);border-radius:10px;padding:12px 13px;color:var(--text);font:inherit;font-size:16px;outline:none;margin-bottom:13px}
+  .modal input:focus{border-color:var(--accent)}
+  .modal .err{color:#ff9c9c;font-size:12px;margin:-8px 0 12px;display:none}
+  .modal .err.show{display:block}
+  .modal .mbtns{display:flex;gap:10px;margin-top:4px}
+  .modal .btn{flex:1;justify-content:center;padding:12px}
+
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#1a1a21;border:1px solid var(--line);color:var(--text);padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.22s;z-index:60;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+  .share{background:linear-gradient(180deg,#132338,#0f1b2c);border:1px solid #294066;border-radius:14px;padding:14px;margin-bottom:16px}
+  .share b{display:block;font-size:13px;margin-bottom:9px;color:#cfe0ff;font-weight:600}
+  .sharerow{display:flex;gap:8px;flex-wrap:wrap}
+  .sharerow input{flex:1;min-width:0;background:#0b1526;border:1px solid #294066;border-radius:9px;padding:11px 12px;color:#dfe8f5;font-size:13px}
+  .sharerow button{appearance:none;border:0;background:#4f8cff;color:#071022;font:inherit;font-weight:700;font-size:13px;padding:11px 16px;border-radius:9px;cursor:pointer}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs" role="tablist" aria-label="Choose movie">
+    <button class="tab dune" role="tab" id="tab-dune" aria-selected="true" aria-controls="sec-dune"><span class="ic">🏜️</span><span>Dune: Part Three<br><small>IMAX · 12:00</small></span></button>
+    <button class="tab doomsday" role="tab" id="tab-doomsday" aria-selected="false" aria-controls="sec-doomsday"><span class="ic">🦸</span><span>Avengers: Doomsday<br><small>Screen 10 · 18:15</small></span></button>
+  </div>
+
+  <div class="share" id="share" hidden>
+    <b id="sharemsg">Share this link so your whole group picks on the same board:</b>
+    <div class="sharerow"><input id="shareurl" readonly value=""><button id="sharecopy">Copy link</button></div>
+  </div>
+
+  <!-- ===== DUNE ===== -->
+  <section id="sec-dune" data-movie="dune" role="tabpanel" aria-labelledby="tab-dune">
+    <div class="hero">
+      <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="dsky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f6ecd6"/><stop offset="0.45" stop-color="#f1c876"/>
+            <stop offset="0.66" stop-color="#e59b3f"/><stop offset="0.82" stop-color="#b9641f"/>
+            <stop offset="1" stop-color="#5e3113"/>
+          </linearGradient>
+          <radialGradient id="dsun" cx="50%" cy="72%" r="42%">
+            <stop offset="0" stop-color="#fff6de"/><stop offset="0.5" stop-color="#ffd98f" stop-opacity=".7"/>
+            <stop offset="1" stop-color="#ffd98f" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="800" height="300" fill="url(#dsky)"/>
+        <rect width="800" height="300" fill="url(#dsun)"/>
+        <circle cx="400" cy="214" r="66" fill="#fff4d4"/>
+        <circle cx="400" cy="214" r="66" fill="#ffe6a6" opacity=".4"/>
+        <path d="M0,250 Q200,236 400,250 T800,250 L800,300 L0,300 Z" fill="#3a1f0f"/>
+        <!-- left figure -->
+        <g fill="#160b04">
+          <ellipse cx="300" cy="150" rx="8" ry="10"/>
+          <path d="M289,160 Q300,155 311,160 L322,252 Q300,245 278,252 Z"/>
+          <path d="M311,174 L352,208" stroke="#160b04" stroke-width="2.4"/>
+        </g>
+        <!-- right figure -->
+        <g fill="#160b04">
+          <ellipse cx="500" cy="150" rx="8" ry="10"/>
+          <path d="M489,160 Q500,155 511,160 L522,252 Q500,245 478,252 Z"/>
+          <path d="M489,174 L448,208" stroke="#160b04" stroke-width="2.4"/>
+          <path d="M511,164 Q540,176 548,214 L534,214 Q524,186 509,176 Z" opacity=".85"/>
+        </g>
+      </svg>
+      <div class="ov">
+        <div class="eyebrow dune-eyebrow">Only in Theaters · Filmed for IMAX</div>
+        <h1 class="dune-title">DUNE</h1>
+        <div class="dune-sub">PART THREE</div>
+        <div class="credit dune-credit">The Epic Conclusion · dir. Christopher Nolan</div>
+      </div>
+    </div>
+    <div class="strip">
+      <span>Screen <b>IMAX</b></span><span class="dot"></span>
+      <span><b>12:00 PM</b></span><span class="dot"></span>
+      <span>Thu <b>17 Dec 2026</b></span><span class="dot"></span>
+      <span class="cnt"><b id="cnt-dune">—</b> / 25 claimed</span>
+    </div>
+    <div class="youbar">
+      <span class="lab">You:</span>
+      <span class="chip"><span class="who" id="who-dune">not set</span><button data-edit="dune">set name</button></span>
+    </div>
+    <div class="legend">
+      <span><i class="sw open"></i> Your group (open)</span>
+      <span><i class="sw mine"></i> Yours</span>
+      <span><i class="sw taken"></i> Taken</span>
+      <span><i class="sw other"></i> Rest of theater</span>
+    </div>
+    <div class="screen-wrap"><div class="screen-bar"></div><div class="screen-label">SCREEN</div></div>
+    <div class="mapscroll"><div class="map" id="map-dune"></div></div>
+
+    <div class="cards">
+      <div class="card">
+        <h2>Email my seats</h2>
+        <div class="yourseats" id="mine-dune"><span class="muted">Claim a seat and it shows here.</span></div>
+        <div class="btns">
+          <button class="btn primary" data-email="dune" disabled>📧 Email me my seats</button>
+          <button class="btn" data-copy="dune" disabled>Copy details</button>
+        </div>
+        <div class="mailbox" id="mailbox-dune"></div>
+      </div>
+      <div class="card">
+        <h2>The crew of Dune</h2>
+        <div class="rows" id="list-dune"><div class="empty">No seats claimed yet.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DOOMSDAY ===== -->
+  <section id="sec-doomsday" data-movie="doomsday" role="tabpanel" aria-labelledby="tab-doomsday" hidden>
+    <div class="hero">
+      <svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1c2620"/><stop offset="1" stop-color="#0a110c"/>
+          </linearGradient>
+          <linearGradient id="glassC" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#bfe8c6"/><stop offset="0.5" stop-color="#3fae6a"/><stop offset="1" stop-color="#14543a"/>
+          </linearGradient>
+          <linearGradient id="glassL" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#e7c56a"/><stop offset="0.55" stop-color="#b9532e"/><stop offset="1" stop-color="#5c2a52"/>
+          </linearGradient>
+          <linearGradient id="glassR" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#9fd0ea"/><stop offset="0.55" stop-color="#2f6fa8"/><stop offset="1" stop-color="#20324f"/>
+          </linearGradient>
+          <radialGradient id="dglow" cx="50%" cy="86%" r="50%">
+            <stop offset="0" stop-color="#43c457" stop-opacity=".75"/><stop offset="1" stop-color="#43c457" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="lead" width="26" height="26" patternUnits="userSpaceOnUse">
+            <path d="M0 0 H26 M0 0 V26" stroke="#0b140d" stroke-width="2.4" fill="none" opacity=".55"/>
+          </pattern>
+          <clipPath id="archL"><path d="M70,250 L70,150 Q130,70 190,150 L190,250 Z"/></clipPath>
+          <clipPath id="archC"><path d="M300,250 L300,120 Q400,10 500,120 L500,250 Z"/></clipPath>
+          <clipPath id="archR"><path d="M610,250 L610,150 Q670,70 730,150 L730,250 Z"/></clipPath>
+        </defs>
+        <rect width="800" height="300" fill="url(#stone)"/>
+        <g clip-path="url(#archL)"><rect x="60" y="60" width="140" height="200" fill="url(#glassL)"/><rect x="60" y="60" width="140" height="200" fill="url(#lead)"/></g>
+        <g clip-path="url(#archC)"><rect x="290" y="0" width="220" height="260" fill="url(#glassC)"/><rect x="290" y="0" width="220" height="260" fill="url(#lead)"/></g>
+        <g clip-path="url(#archR)"><rect x="600" y="60" width="140" height="200" fill="url(#glassR)"/><rect x="600" y="60" width="140" height="200" fill="url(#lead)"/></g>
+        <!-- mullions / arch outlines -->
+        <g fill="none" stroke="#0a120b" stroke-width="6">
+          <path d="M70,252 L70,150 Q130,70 190,150 L190,252"/>
+          <path d="M300,252 L300,120 Q400,10 500,120 L500,252"/>
+          <path d="M610,252 L610,150 Q670,70 730,150 L730,252"/>
+        </g>
+        <path d="M398,120 L400,96 L402,120 L420,118 L404,132 L410,152 L400,140 L390,152 L396,132 L380,118 Z" fill="#eafff0" opacity=".9"/>
+        <!-- central hero silhouette -->
+        <g fill="#07140c">
+          <ellipse cx="400" cy="176" rx="11" ry="13"/>
+          <path d="M384,189 Q400,183 416,189 L430,252 Q400,244 370,252 Z"/>
+          <path d="M416,196 Q452,210 452,250 L434,250 Q432,218 410,206 Z"/>
+        </g>
+        <rect y="235" width="800" height="65" fill="url(#dglow)"/>
+        <rect y="250" width="800" height="50" fill="#0a120b"/>
+      </svg>
+      <div class="ov">
+        <div class="eyebrow doom-eyebrow">Marvel Studios</div>
+        <h1 class="doom-title">AVENGERS</h1>
+        <div class="doom-sub">DOOMSDAY</div>
+        <div class="credit doom-credit">In Theaters · 12.18.26</div>
+      </div>
+    </div>
+    <div class="strip">
+      <span>Screen <b>10</b></span><span class="dot"></span>
+      <span><b>18:15</b></span><span class="dot"></span>
+      <span>Thu <b>17 Dec 2026</b></span><span class="dot"></span>
+      <span class="cnt"><b id="cnt-doomsday">—</b> / 27 claimed</span>
+    </div>
+    <div class="youbar">
+      <span class="lab">You:</span>
+      <span class="chip"><span class="who" id="who-doomsday">not set</span><button data-edit="doomsday">set name</button></span>
+    </div>
+    <div class="legend">
+      <span><i class="sw open"></i> Your group (open)</span>
+      <span><i class="sw mine"></i> Yours</span>
+      <span><i class="sw taken"></i> Taken</span>
+      <span><i class="sw other"></i> Rest of theater</span>
+    </div>
+    <div class="screen-wrap"><div class="screen-bar"></div><div class="screen-label">SCREEN</div></div>
+    <div class="mapscroll"><div class="map" id="map-doomsday"></div></div>
+
+    <div class="cards">
+      <div class="card">
+        <h2>Email my seats</h2>
+        <div class="yourseats" id="mine-doomsday"><span class="muted">Claim a seat and it shows here.</span></div>
+        <div class="btns">
+          <button class="btn primary" data-email="doomsday" disabled>📧 Email me my seats</button>
+          <button class="btn" data-copy="doomsday" disabled>Copy details</button>
+        </div>
+        <div class="mailbox" id="mailbox-doomsday"></div>
+      </div>
+      <div class="card">
+        <h2>The crew of Doomsday</h2>
+        <div class="rows" id="list-doomsday"><div class="empty">No seats claimed yet.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <span class="sync"><span class="syncdot" id="syncdot"></span><span id="syncmsg">Connecting…</span></span><br>
+    Name &amp; email are required to claim, and are visible to everyone with this link — keep it to your group.
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="m-title">Your details</h3>
+    <p id="m-desc">Name and email so the group knows the seat is yours.</p>
+    <label for="m-name">Name</label>
+    <input id="m-name" type="text" maxlength="40" autocomplete="name" placeholder="Your name">
+    <label for="m-email">Email</label>
+    <input id="m-email" type="email" maxlength="80" autocomplete="email" placeholder="you@example.com" inputmode="email">
+    <div class="err" id="m-err">Please enter your name and a valid email.</div>
+    <div class="mbtns">
+      <button class="btn" id="m-cancel">Cancel</button>
+      <button class="btn primary" id="m-ok">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+
+<script>
+(function(){
+ "use strict";
+ var $=function(s,r){return (r||document).querySelector(s);};
+ var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+ var lower=function(s){return (s||'').toString().trim().toLowerCase();};
+ var duneCenter=[24,22,20,18,16,14,12,10,8,6,4,2,1,3,5,7,9,11,13,15,17,19,21,23,25];
+ function duneRow(L){ if("ABC".indexOf(L)>=0)return[{s:duneCenter}]; if("DEFG".indexOf(L)>=0)return[{s:[32,30]},{a:1},{s:duneCenter},{a:1},{s:[29,31]}]; return[{s:[40,38,36,34,32,30]},{a:1},{s:duneCenter},{a:1},{s:[29,31,33,35,37,39]}]; }
+ var dEvens=[18,16,14,12,10,8,6,4,2],dOdds=[1,3,5,7,9,11,13,15,17];
+ function doomRow(){return[{s:dEvens},{a:1},{s:dOdds}];}
+ function mkOurs(map){var s={};Object.keys(map).forEach(function(L){map[L].forEach(function(n){s[L+n]=true;});});return s;}
+ var THEATERS={
+  dune:{total:25,rows:"ABCDEFGHIJKLMNO".split("").map(function(L){return{L:L,segs:duneRow(L)};}),ours:mkOurs({L:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25]}),meta:{movie:"Dune: Part Three",screen:"Screen IMAX",time:"12:00 PM"}},
+  doomsday:{total:27,rows:"ABCDEFGHI".split("").map(function(L){return{L:L,segs:doomRow()};}),ours:mkOurs({E:[18,16,14,12,10,3,5,7,9,11,13,15,17],F:[14,12,11,13,15,17],G:[9,11,13,15],I:[8,6,7,9]}),meta:{movie:"Avengers: Doomsday",screen:"Screen 10",time:"18:15"}}
+ };
+ var VENUE="Premiere Plaza — Americana Plaza, Sheikh Zayed",DATE="Thursday 17 December 2026";
+ var MOVIES=['dune','doomsday'];
+ var bookings={dune:{},doomsday:{}}, seatEls={dune:{},doomsday:{}}, profile=loadProfile(), pending=null, active='dune';
+ function loadProfile(){try{var r=localStorage.getItem('cn_profile');return r?JSON.parse(r):{name:'',email:''};}catch(e){return{name:'',email:''};}}
+ function saveProfile(){try{localStorage.setItem('cn_profile',JSON.stringify(profile));}catch(e){}}
+ var STORE='https://jsonblob.com/api/jsonBlob';
+ function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+ function hashId(){var m=/[#&]b=([A-Za-z0-9_\-]+)/.exec(location.hash||'');return m?m[1]:null;}
+ var blobId=hashId()||lsGet('cn_blob'), lastJSON='';
+ function api(){return STORE+'/'+blobId;}
+ function norm(d){d=d&&typeof d==='object'?d:{};var o={dune:{},doomsday:{}};MOVIES.forEach(function(m){var src=d[m]&&typeof d[m]==='object'?d[m]:{};Object.keys(src).forEach(function(id){var b=src[id];if(b&&typeof b==='object')o[m][id]={name:b.name||'',email:lower(b.email),at:b.at||0};});});return o;}
+ function provision(){ return fetch(STORE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dune:{},doomsday:{}})}).then(function(r){var loc=r.headers.get('Location');var id=loc?loc.split('/').pop():null;if(!id)id=r.headers.get('X-jsonblob');return id||null;}).catch(function(){return null;}); }
+ function readBlob(){ if(!blobId)return Promise.resolve(null); return fetch(api(),{headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}); }
+ function writeBlob(d){ if(!blobId)return Promise.resolve(false); return fetch(api(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.ok;}).catch(function(){return false;}); }
+ function buildMap(m){ var T=THEATERS[m],host=$('#map-'+m);host.textContent='';
+   T.rows.forEach(function(row){var rowEl=document.createElement('div');rowEl.className='row';
+     var t1=document.createElement('div');t1.className='rtag';t1.textContent=row.L;rowEl.appendChild(t1);
+     row.segs.forEach(function(seg){ if(seg.a){var g=document.createElement('div');g.className='aisle';rowEl.appendChild(g);return;}
+       var segEl=document.createElement('div');segEl.className='seg';
+       seg.s.forEach(function(n){var id=row.L+n,ours=!!T.ours[id];var el=document.createElement('div');el.className='seat '+(ours?'open':'other');el.setAttribute('data-id',id);
+         if(ours){el.setAttribute('role','button');el.setAttribute('tabindex','0');el.setAttribute('aria-label','Seat '+id);el.textContent=''+n;
+           el.addEventListener('click',(function(mm,ii){return function(){onSeatTap(mm,ii);};})(m,id));
+           el.addEventListener('keydown',(function(mm,ii){return function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();onSeatTap(mm,ii);}};})(m,id));
+           seatEls[m][id]=el;}
+         segEl.appendChild(el);});
+       rowEl.appendChild(segEl);});
+     var t2=document.createElement('div');t2.className='rtag';t2.textContent=row.L;rowEl.appendChild(t2);host.appendChild(rowEl);});
+ }
+ function myEmail(){return lower(profile.email);}
+ function seatState(m,id){var b=bookings[m][id];if(!b)return'open';return(b.email&&b.email===myEmail()&&myEmail())?'mine':'taken';}
+ function refresh(m){var T=THEATERS[m];Object.keys(seatEls[m]).forEach(function(id){var el=seatEls[m][id],st=seatState(m,id),b=bookings[m][id];el.className='seat '+st;el.title=b?(id+' · '+b.name):id;});
+   var claimed=Object.keys(bookings[m]).filter(function(id){return T.ours[id];}).length;$('#cnt-'+m).textContent=claimed;renderList(m);renderMine(m);}
+ function renderList(m){var T=THEATERS[m],host=$('#list-'+m);var ids=Object.keys(bookings[m]).filter(function(id){return T.ours[id];});
+   ids.sort(function(a,b){var ra=a[0],rb=b[0];return ra<rb?-1:ra>rb?1:(parseInt(a.slice(1),10)-parseInt(b.slice(1),10));});
+   if(!ids.length){host.innerHTML='<div class="empty">No seats claimed yet. Tap a seat to be first.</div>';return;}
+   var mine=myEmail(),html='';ids.forEach(function(id){var b=bookings[m][id],isMe=b.email&&b.email===mine&&mine;html+='<div class="entry'+(isMe?' me':'')+'"><span class="sid">'+esc(id)+'</span><span class="nm">'+esc(b.name)+(isMe?' · you':'')+'</span>'+(isMe?'<button class="rel" data-rel="'+esc(id)+'" data-m="'+m+'">release</button>':'')+'</div>';});
+   host.innerHTML=html;Array.prototype.forEach.call(host.querySelectorAll('.rel'),function(btn){btn.addEventListener('click',function(){release(btn.getAttribute('data-m'),btn.getAttribute('data-rel'));});});}
+ function myIds(m){var mine=myEmail();if(!mine)return[];return Object.keys(bookings[m]).filter(function(id){var b=bookings[m][id];return THEATERS[m].ours[id]&&b.email&&b.email===mine;}).sort(function(a,b){return parseInt(a.slice(1),10)-parseInt(b.slice(1),10);});}
+ function renderMine(m){var ids=myIds(m),box=$('#mine-'+m),eb=$('[data-email="'+m+'"]'),cb=$('[data-copy="'+m+'"]');
+   if(!ids.length){box.innerHTML='<span class="muted">Claim a seat and it shows here.</span>';eb.disabled=true;cb.disabled=true;$('#mailbox-'+m).className='mailbox';return;}
+   box.innerHTML=ids.map(function(id){return'<span class="pill">'+esc(id)+'</span>';}).join('');eb.disabled=false;cb.disabled=false;}
+ function emailText(m){var T=THEATERS[m].meta,ids=myIds(m);return"Your seats — "+T.movie+"\n\nSeats: "+ids.join(", ")+"\nScreen: "+T.screen+"\nShowtime: "+T.time+"\nDate: "+DATE+"\nCinema: "+VENUE;}
+ function doEmail(m){var b=emailText(m),to=encodeURIComponent(profile.email||'');try{window.location.href="mailto:"+to+"?subject="+encodeURIComponent("Your seats — "+THEATERS[m].meta.movie)+"&body="+encodeURIComponent(b);}catch(e){}var mb=$('#mailbox-'+m);mb.textContent=b+"\n\n(If your mail app didn't open, copy the above.)";mb.className='mailbox show';}
+ function copyText(txt,okMsg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast(okMsg);},function(){toast('Copy it manually');});}else{toast('Copy it manually');}}
+ function copyDetails(m){var txt=emailText(m),mb=$('#mailbox-'+m);mb.textContent=txt;mb.className='mailbox show';copyText(txt,'Seat details copied');}
+ function onSeatTap(m,id){var st=seatState(m,id),b=bookings[m][id];if(st==='taken'){toast(id+' is taken by '+(b?b.name:'someone'));return;}if(st==='mine'){release(m,id);return;}if(!profile.name||!profile.email){openModal(m,id);return;}claim(m,id);}
+ function claim(m,id){ readBlob().then(function(d){ d=norm(d); if(d[m][id]){bookings=d;refresh(m);toast(id+' was just taken by '+d[m][id].name);return;} d[m][id]={name:profile.name,email:myEmail(),at:Date.now()}; bookings=d;refresh(m);toast('You claimed '+id); writeBlob(d).then(function(ok){lastJSON=JSON.stringify(d);if(!ok)toast('Could not sync — check the link');}); }); }
+ function release(m,id){ readBlob().then(function(d){ d=norm(d); var b=d[m][id]; if(b&&b.email===myEmail()){delete d[m][id];bookings=d;refresh(m);toast('Released '+id);writeBlob(d).then(function(){lastJSON=JSON.stringify(d);});} }); }
+ function openModal(m,seatId){pending={m:m,id:seatId};$('#m-title').textContent=seatId?('Claim '+seatId):'Your details';$('#m-name').value=profile.name||'';$('#m-email').value=profile.email||'';$('#m-err').className='err';$('#overlay').className='overlay show';setTimeout(function(){$('#m-name').focus();},40);}
+ function closeModal(){$('#overlay').className='overlay';pending=null;}
+ function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);}
+ function submitModal(){var name=$('#m-name').value.trim(),email=$('#m-email').value.trim();if(!name||!validEmail(email)){$('#m-err').className='err show';return;}profile.name=name;profile.email=email;saveProfile();updateWho();var p=pending;closeModal();if(p&&p.id){claim(p.m,p.id);}else{refresh('dune');refresh('doomsday');toast('Saved');}}
+ function updateWho(){MOVIES.forEach(function(m){$('#who-'+m).textContent=profile.name?profile.name:'not set';});}
+ var toastT;function toast(msg){var t=$('#toast');t.textContent=msg;t.className='toast show';clearTimeout(toastT);toastT=setTimeout(function(){t.className='toast';},2200);}
+ function setSync(on,msg){var d=$('#syncdot');if(d){d.className='syncdot '+(on?'on':'off');}var s=$('#syncmsg');if(s)s.textContent=msg;}
+ function shareURL(){return location.origin+location.pathname+'#b='+blobId;}
+ function setShare(state){var box=$('#share');if(!box)return;
+   if(state==='ready'&&blobId){$('#shareurl').value=shareURL();$('#sharemsg').textContent='Share this link so your whole group picks on the same board:';box.hidden=false;}
+   else if(state==='creating'){$('#sharemsg').textContent='Starting the shared board…';$('#shareurl').value='';box.hidden=false;}
+   else if(state==='fail'){$('#sharemsg').textContent='Could not start the shared board — picks will stay on this device only.';$('#shareurl').value='';box.hidden=false;}}
+ function setHash(){try{if((location.hash||'').indexOf('b='+blobId)<0)history.replaceState(null,'','#b='+blobId);}catch(e){}}
+ function showTab(m){active=m;MOVIES.forEach(function(k){var sel=k===m;$('#tab-'+k).setAttribute('aria-selected',sel?'true':'false');$('#sec-'+k).hidden=!sel;});document.documentElement.setAttribute('data-movie',m);}
+ function poll(){ readBlob().then(function(d){ if(d){var n=norm(d),j=JSON.stringify(n);if(j!==lastJSON){lastJSON=j;bookings=n;refresh('dune');refresh('doomsday');}} }); }
+ function wire(){
+   Array.prototype.forEach.call(document.querySelectorAll('.tab'),function(t){t.addEventListener('click',function(){showTab(t.id.replace('tab-',''));});});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-edit]'),function(b){b.addEventListener('click',function(){openModal(b.getAttribute('data-edit'),null);});});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-email]'),function(b){b.addEventListener('click',function(){doEmail(b.getAttribute('data-email'));});});
+   Array.prototype.forEach.call(document.querySelectorAll('[data-copy]'),function(b){b.addEventListener('click',function(){copyDetails(b.getAttribute('data-copy'));});});
+   $('#m-ok').addEventListener('click',submitModal);$('#m-cancel').addEventListener('click',closeModal);
+   $('#m-email').addEventListener('keydown',function(e){if(e.key==='Enter')submitModal();});
+   $('#overlay').addEventListener('click',function(e){if(e.target===$('#overlay'))closeModal();});
+   var sc=$('#sharecopy');if(sc)sc.addEventListener('click',function(){copyText(shareURL(),'Link copied — send it to your group');});
+ }
+ function init(){
+   MOVIES.forEach(function(m){buildMap(m);});updateWho();wire();showTab('dune');
+   setSync(false,'Connecting…');
+   var start=function(){ readBlob().then(function(d){ if(d){bookings=norm(d);lastJSON=JSON.stringify(bookings);refresh('dune');refresh('doomsday');} setSync(true,'Live — anyone with this link sees these seats'); setShare('ready'); setHash(); setInterval(poll,3500); }); };
+   if(blobId){ lsSet('cn_blob',blobId); start(); }
+   else { setShare('creating'); provision().then(function(id){ if(id){blobId=id;lsSet('cn_blob',id);start();} else { setSync(false,'Offline — picks save on this device only'); setShare('fail'); } }); }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+</body>
+</html>
