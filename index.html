@@ -393,13 +393,13 @@ img{max-width:100%}
  function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
  var EMPTY={dune:{},doomsday:{}};
  var STORES={
-  ec:{ prov:function(){return fetch('https://api.extendsclass.com/json-storage/bin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(EMPTY)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){return j&&(j.id||j.Id)||null;});},
-       read:function(id){return fetch('https://api.extendsclass.com/json-storage/bin/'+id).then(function(r){return r.ok?r.json():EMPTY;});},
-       write:function(id,d){return fetch('https://api.extendsclass.com/json-storage/bin/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.ok;});} },
+  ec:{ prov:function(){return fetch('https://json.extendsclass.com/bin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(EMPTY)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){return j&&(j.id||j.Id)||null;});},
+       read:function(id){return fetch('https://json.extendsclass.com/bin/'+id).then(function(r){return r.ok?r.json():EMPTY;});},
+       write:function(id,d){return fetch('https://json.extendsclass.com/bin/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.ok;});} },
   js:{ prov:function(){return fetch('https://api.jsonstorage.net/v1/json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(EMPTY)}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(function(j){var u=j&&j.uri;return u?u.split('/').pop():null;});},
        read:function(id){return fetch('https://api.jsonstorage.net/v1/json/'+id).then(function(r){return r.ok?r.json():EMPTY;});},
        write:function(id,d){return fetch('https://api.jsonstorage.net/v1/json/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.ok;});} },
-  kv:{ prov:function(){return fetch('https://kvdb.io/',{method:'POST',headers:{'Content-Type':'text/plain'},body:'board'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){return (t||'').trim()||null;});},
+  kv:{ prov:function(){return fetch('https://kvdb.io/',{method:'POST',headers:{'Content-Type':'text/plain'},body:'board@example.com'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text();}).then(function(t){return (t||'').trim()||null;});},
        read:function(id){return fetch('https://kvdb.io/'+id+'/seats').then(function(r){if(r.status===404)return EMPTY;return r.ok?r.json():EMPTY;});},
        write:function(id,d){return fetch('https://kvdb.io/'+id+'/seats',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).then(function(r){return r.ok;});} }
  };
