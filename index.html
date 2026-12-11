@@ -396,9 +396,9 @@ img{max-width:100%}
  var blobId=hashId()||lsGet('cn_blob'), lastJSON='';
  function api(){return STORE+'/'+blobId;}
  function norm(d){d=d&&typeof d==='object'?d:{};var o={dune:{},doomsday:{}};MOVIES.forEach(function(m){var src=d[m]&&typeof d[m]==='object'?d[m]:{};Object.keys(src).forEach(function(id){var b=src[id];if(b&&typeof b==='object')o[m][id]={name:b.name||'',email:lower(b.email),at:b.at||0};});});return o;}
- function provision(){ return fetch(STORE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dune:{},doomsday:{}})}).then(function(r){var loc=r.headers.get('Location');var id=loc?loc.split('/').pop():null;if(!id)id=r.headers.get('X-jsonblob');return id||null;}).catch(function(){return null;}); }
- function readBlob(){ if(!blobId)return Promise.resolve(null); return fetch(api(),{headers:{'Accept':'application/json'}}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}); }
- function writeBlob(d){ if(!blobId)return Promise.resolve(false); return fetch(api(),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.ok;}).catch(function(){return false;}); }
+ function provision(){ return fetch('https://kvdb.io/',{method:'POST'}).then(function(r){return r.ok?r.text():null;}).then(function(t){return t?t.trim():null;}).catch(function(){return null;}); }
+ function readBlob(){ if(!blobId)return Promise.resolve(null); return fetch('https://kvdb.io/'+blobId+'/seats').then(function(r){if(r.status===404)return {dune:{},doomsday:{}};return r.ok?r.json():null;}).catch(function(){return null;}); }
+ function writeBlob(d){ if(!blobId)return Promise.resolve(false); return fetch('https://kvdb.io/'+blobId+'/seats',{method:'PUT',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)}).then(function(r){return r.ok;}).catch(function(){return false;}); }
  function buildMap(m){ var T=THEATERS[m],host=$('#map-'+m);host.textContent='';
    T.rows.forEach(function(row){var rowEl=document.createElement('div');rowEl.className='row';
      var t1=document.createElement('div');t1.className='rtag';t1.textContent=row.L;rowEl.appendChild(t1);
